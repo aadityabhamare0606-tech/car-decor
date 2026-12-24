@@ -205,13 +205,15 @@
   /* hero: a grey, tired cabin turns to full colour behind a moving line */
   (function () {
     var hx = $("#hx"), wrap = $("#hx-pics"), range = $("#hx-range"), DUR = 7000;
-    var S = [["images/seat-red.jpg", "Red leather"], ["images/light-cabin.jpg", "Ambient lights"], ["images/seat-tan.jpg", "Tan leather"], ["images/seat-sport.jpg", "Sport line"]];
-    var pics = S.map(function (x, i) { var d = el("div", { class: "hx-pic" + (i ? "" : " on") }, [el("img", { class: "dull", src: x[0], alt: "", loading: i ? "lazy" : "eager" }), el("img", { class: "live", src: x[0], alt: "", loading: i ? "lazy" : "eager" })]); wrap.append(d); return d; });
+    // laptop photo, name, sharp tall photo for phones (images/phone), colour under the text on phones
+    var S = [["images/seat-red.jpg", "Red leather", "red", "#1d0508"], ["images/light-cabin.jpg", "Ambient lights", "cabin", "#040c24"], ["images/seat-tan.jpg", "Tan leather", "tan", "#1c0f06"], ["images/seat-sport.jpg", "Sport line", "sport", "#0c0d12"]];
+    function pic(x, cls, i) { return el("picture", {}, [el("source", { media: "(max-width:900px)", srcset: "images/phone/" + x[2] + ".webp" }), el("img", { class: cls, src: x[0], alt: "", decoding: "async", loading: i ? "lazy" : "eager" })]); }
+    var pics = S.map(function (x, i) { var d = el("div", { class: "hx-pic" + (i ? "" : " on") }, [pic(x, "dull", i), pic(x, "live", i)]); wrap.append(d); return d; });
     var cur = 0, p = 0, goal = 0, user = false, timer, swept = 0;
-    var btns = S.map(function (x, i) { var b = el("button", { type: "button", "aria-label": x[1], title: x[1], css: { "--dur": DUR + "ms" } }, [el("b")]); b.style.backgroundImage = "url(" + x[0] + ")"; b.onclick = function () { go(i); }; $("#hx-scenes").append(b); return b; });
+    var btns = S.map(function (x, i) { var b = el("button", { type: "button", "aria-label": x[1], title: x[1], css: { "--dur": DUR + "ms" } }, [el("b")]); b.style.backgroundImage = "url(images/phone/" + x[2] + "-s.webp)"; b.onclick = function () { go(i); }; $("#hx-scenes").append(b); return b; });
     function set(v) { p = v; hx.style.setProperty("--p", v.toFixed(2) + "%"); range.value = Math.round(v); }
     function go(i) {
-      cur = (i + S.length) % S.length; user = false;
+      cur = (i + S.length) % S.length; user = false; hx.style.setProperty("--hc", S[cur][3]);
       pics.forEach(function (d, k) { d.classList.toggle("on", k === cur); });
       btns.forEach(function (b, k) { b.classList.remove("on"); if (k === cur) { void b.offsetWidth; b.classList.add("on"); } });
       if (still) { set(100); return; }

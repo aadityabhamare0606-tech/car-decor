@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#f4f6fa">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="images/seat-quilt.jpg" as="image">
+<link rel="preload" href="images/phone/red.webp" as="image" media="(max-width:900px)">
+<link rel="preload" href="images/seat-red.jpg" as="image" media="(min-width:901px)">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -110,7 +111,7 @@
 <section class="sec visit-sec" id="visit">
   <div class="wrap">
     <div class="visit">
-      <img src="images/studio.jpg" alt="" loading="lazy" width="1400" height="860">
+      <picture><source media="(max-width:640px)" srcset="images/phone/studio.webp"><img src="images/studio.jpg" alt="" loading="lazy" width="1400" height="860"></picture>
       <div class="visit-in"><h2>Bring your car in</h2><p id="visit-address"></p><p id="visit-hours"></p><div class="acts"><a class="btn red" href="#quote">Get my price</a></div></div>
     </div>
   </div>
