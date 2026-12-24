@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#f4f6fa">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="images/phone/red.webp" as="image" media="(max-width:900px)">
-<link rel="preload" href="images/seat-red.jpg" as="image" media="(min-width:901px)">
+<link rel="preload" href="images/hero/car-m.webp" as="image" media="(max-width:900px)">
+<link rel="preload" href="images/hero/car.webp" as="image" media="(min-width:901px)">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -25,24 +25,23 @@
 <main>
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="hx" id="hx">
-    <div class="hx-pics" id="hx-pics" aria-hidden="true"></div>
-    <div class="hx-shade" aria-hidden="true"></div>
-    <div class="hx-line" id="hx-line" aria-hidden="true"><i></i></div>
-    <input class="hx-range" id="hx-range" type="range" min="0" max="100" value="0" aria-label="Drag to see the colour come back">
-
+    <div class="hx-stage" id="hx-stage">
+      <div class="hx-room" aria-hidden="true"><div class="hx-wall" id="hx-wall"></div></div>
+      <div class="hx-car" id="hx-car">
+        <span class="hx-disc"></span>
+        <picture><source media="(max-width:900px)" srcset="images/hero/car-m.webp"><img src="images/hero/car.webp" alt="Red SUV in a bright showroom, in front of photos of seats, lights, screens and wheels" width="1800" height="1054" fetchpriority="high"></picture>
+        <b class="hx-plate" id="hx-plate" aria-hidden="true"></b><i class="hx-lamp l"></i><i class="hx-lamp r"></i>
+      </div>
+    </div>
     <div class="hx-top">
       <a class="logo" href="#top" data-logo></a>
       <a class="hx-call" href="#quote">Get my price</a>
     </div>
-
     <div class="hx-copy">
       <h1 id="hero-title">Bring your car's interior back to life.</h1>
       <p class="hero-sub">Seat covers, lights, screens and sound, fitted for your exact car in <span data-city></span>.</p>
-      <div class="acts"><a class="btn red" href="#catalogue">Choose my upgrades</a><a class="btn glass" href="#work">See real jobs</a></div>
+      <div class="acts"><a class="btn red" href="#catalogue">Choose my upgrades</a><a class="btn line" href="#work">See real jobs</a></div>
     </div>
-
-    <div class="hx-scenes" id="hx-scenes" role="group" aria-label="Pick a look"></div>
-    <a class="hx-down" href="#work" aria-label="Scroll down"><span></span></a>
   </div>
 </section>
 
@@ -69,7 +68,7 @@
 <section class="sec cat" id="catalogue">
   <div class="wrap">
     <div class="sec-head"><h2>What do you want done?</h2><p>Tap what you like.</p></div>
-    <nav class="cat-nav" id="cat-nav" aria-label="Jump to a category"></nav>
+    <nav class="cat-nav" id="cat-nav" role="tablist" aria-label="What we fit"></nav>
     <div id="cards"></div>
   </div>
 </section>
@@ -84,9 +83,9 @@
       <div class="picked"><h3>You picked</h3><div id="picked"></div></div>
       <form id="form" novalidate>
         <div class="row"><label>Car brand<select id="f-brand"></select></label><label>Car model<select id="f-model" disabled></select></label></div>
-        <div class="row"><label id="other-wrap" hidden>Type your model<input id="f-other" maxlength="60" autocomplete="off" placeholder="Brand and model"></label><label>Year (optional)<input id="f-year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2022"></label></div>
-        <details id="slot"><summary>Book a time too (optional)</summary><p class="hint" id="f-length"></p><div class="days" id="f-days" role="radiogroup" aria-label="Day"></div><div class="times" id="f-times" role="radiogroup" aria-label="Time"></div></details>
-        <label>Anything else? (optional)<textarea id="f-note" rows="2" maxlength="400" placeholder="Budget, side airbags, a design you saw"></textarea></label>
+        <div class="row"><label id="other-wrap" hidden>Type your model<input id="f-other" maxlength="60" autocomplete="off" placeholder="Brand and model"></label><label data-extra="year">Year (optional)<input id="f-year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2022"></label></div>
+        <details id="slot" data-extra="time"><summary>Book a time too (optional)</summary><p class="hint" id="f-length"></p><div class="days" id="f-days" role="radiogroup" aria-label="Day"></div><div class="times" id="f-times" role="radiogroup" aria-label="Time"></div></details>
+        <label data-extra="note">Anything else? (optional)<textarea id="f-note" rows="2" maxlength="400" placeholder="Budget, side airbags, a design you saw"></textarea></label>
       </form>
     </div>
     <aside class="phone" aria-label="Your WhatsApp message">

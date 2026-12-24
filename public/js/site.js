@@ -27,7 +27,7 @@
   }
   var W = SHOP.work, cur = 0;
   function tall(w) { var r = String(w.ratio || "16/9").split("/"); return +r[0] / +(r[1] || 1) < 1; }
-  function defMode(w) { return w.sameCar && !tall(w) ? "slide" : "side"; }
+  function defMode(w) { var q = String(w.ratio || "16/9").split("/"); return w.sameCar && !tall(w) && !(innerWidth <= 640 && q[0] / (q[1] || 1) > 2) ? "slide" : "side"; }
   var mode = defMode(W[0]);
   var stage = el("div", { class: "cv-stage" }), modes = el("div", { class: "cv-modes", role: "group", "aria-label": "How to compare" });
   var infos = W.map(function (w, n) {
@@ -62,11 +62,18 @@
   function figure(label, src, w) { return el("figure", {}, [el("img", { src: src, alt: w.title + ", " + label.toLowerCase() }), el("figcaption", { text: label })]); }
   function drawStage() {
     var w = W[cur]; stage.innerHTML = ""; stage.className = "cv-stage m-" + mode + (mode === "slide" ? " ba" : "");
-    stage.style.setProperty("--r", w.ratio || "16/9"); stage.style.removeProperty("--p");
+    stage.style.removeProperty("--p");
     if (mode === "slide") compare(stage, w.before, w.after, w.title, 50);
     else if (mode === "side") stage.append(figure("Before", w.before, w), figure("After", w.after, w));
     else stage.append(mode === "before" ? figure("Before", w.before, w) : figure("After", w.after, w));
+    stage.classList.toggle("wide", !tall(w)); fit();
   }
+  /* the box never changes size: a photo fills it, or sits inside a soft blur of itself */
+  function fit() {
+    var q = String(W[cur].ratio || "16/9").split("/"), r = q[0] / (q[1] || 1);
+    $$(".cv-stage img").forEach(function (m) { var b = m.parentNode, c = b.clientWidth / b.clientHeight, whole = 1 - Math.min(r / c, c / r) > .4; m.classList.toggle("whole", whole); if (whole) b.style.setProperty("--blur", "url(" + JSON.stringify(m.src) + ")"); b.classList.toggle("soft", whole); });
+  }
+  addEventListener("resize", fit);
   function go(n) {
     cur = (n + W.length) % W.length; mode = defMode(W[cur]);
     
@@ -82,19 +89,26 @@
   var all = Slots.allItems(SHOP), colour = function () { return SHOP.seatColours.find(function (c) { return c.id === st.colour; }) || SHOP.seatColours[0]; };
   function toggle(id, on) { var i = st.items.indexOf(id); if (on === undefined) on = i < 0; if (on && i < 0) st.items.push(id); if (!on && i > -1) st.items.splice(i, 1); st.date = st.time = null; sync(); if ($("#slot").open) days(); }
 
-  SHOP.catalogue.forEach(function (c) {
-    var pics = [], rest = [];
-    c.options.forEach(function (o, i) {
-      var id = c.id + "." + i, src = c.photos && c.photos[i];
-      if (src) pics.push(el("button", { class: "item", type: "button", "data-pick": id, "data-item": 1 }, [el("span", { class: "ph" }, [el("img", { src: src, alt: "", loading: "lazy" }), el("span", { class: "ok", "aria-hidden": "true", text: "+" })]), el("b", { text: o })]));
-      else rest.push(el("button", { class: "pick", type: "button", "data-pick": id, text: o }));
+  /* one tab at a time, photos only */
+  var tabs = SHOP.tabs || SHOP.catalogue.map(function (c) { return { name: c.name, show: [c.id] }; }), panels = tabs.map(function (t, n) {
+    var g = el("div", { class: "g-grid", role: "tabpanel", id: "tab-" + n, "aria-label": t.name, hidden: n ? "" : null });
+    t.show.forEach(function (cid) {
+      var c = SHOP.catalogue.find(function (x) { return x.id === cid; }); if (!c) return;
+      c.options.forEach(function (o, i) {
+        var src = c.photos && c.photos[i]; if (!src) return;
+        g.append(el("button", { class: "item", type: "button", "data-pick": c.id + "." + i, "data-item": 1 }, [el("span", { class: "ph" }, [el("img", { src: src, alt: "", loading: "lazy" }), el("span", { class: "ok", "aria-hidden": "true", text: "+" })]), el("b", { text: o })]));
+      });
     });
-    var span = pics.length % 4 ? 4 - pics.length % 4 : 4;
-    var more = rest.length ? el("div", { class: "more-card", css: { "--span": span } }, [el("div", { class: "more" }, rest)]) : null;
-    $("#cat-nav").append(el("a", { href: "#g-" + c.id, text: c.name }));
-    $("#cards").append(el("section", { class: "group", id: "g-" + c.id }, [
-      el("div", { class: "g-head" }, [el("h3", { text: c.name })]),
-      el("div", { class: "g-grid", role: "group", "aria-label": c.name }, pics.concat(more ? [more] : []))]));
+    $("#cards").append(g); return g;
+  });
+  function tab(n, focus) {
+    tabBtns.forEach(function (b, k) { b.setAttribute("aria-selected", String(k === n)); b.tabIndex = k === n ? 0 : -1; panels[k].hidden = k !== n; });
+    var nav = $("#cat-nav"), b = tabBtns[n]; nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: still ? "auto" : "smooth" }); if (focus) b.focus();
+  }
+  var tabBtns = tabs.map(function (t, n) {
+    var b = el("button", { type: "button", role: "tab", "aria-controls": "tab-" + n, "aria-selected": String(!n), text: t.name, onclick: function () { tab(n); } }); b.tabIndex = n ? -1 : 0;
+    b.addEventListener("keydown", function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); tab((n + d + tabs.length) % tabs.length, true); } });
+    $("#cat-nav").append(b); return b;
   });
   $$("[data-pick]").forEach(function (b) { b.addEventListener("click", function () { toggle(b.dataset.pick); if (!still) gsap.fromTo(b, { scale: .92 }, { scale: 1, duration: .45, ease: "back.out(3)", clearProps: "scale" }); }); });
   SHOP.whyUs.forEach(function (w) { $("#why-list").append(el("li", {}, [el("i", { "aria-hidden": "true" }), el("b", { text: w.us })])); });
@@ -130,6 +144,7 @@
   }
   function other() { $("#other-wrap").hidden = st.model !== OTHER; }
   if (!SHOP.cars.some(function (c) { return c.brand === st.brand; })) st.brand = "";
+  $$("[data-extra]").forEach(function (n) { var k = n.dataset.extra; if (!(SHOP.form || {})[k]) { n.hidden = true; if (k !== "time") st[k] = ""; } });
   Object.keys(F).forEach(function (k) { if (k !== "model") F[k].value = st[k]; F[k].addEventListener("input", function () { st[k] = F[k].value.trim(); if (k === "brand") { st.model = ""; models(); } if (k === "model") other(); sync(); }); }); models();
   function model() { return st.model === OTHER ? st.other : st.model; }
   [["Hyundai", "Creta"], ["Tata", "Nexon"], ["Maruti Suzuki", "Swift"], ["Tata", "Punch"], ["Hyundai", "Venue"], ["Mahindra", "XUV 3XO"], ["Kia", "Seltos"], ["Maruti Suzuki", "Brezza"]].forEach(function (c) {
@@ -202,34 +217,20 @@
   sync(); show(0);
 
   /* motion */
-  /* hero: a grey, tired cabin turns to full colour behind a moving line */
+  /* hero: a car in a round showroom. The wall behind it shows all the work and turns slowly */
   (function () {
-    var hx = $("#hx"), wrap = $("#hx-pics"), range = $("#hx-range"), DUR = 7000;
-    // laptop photo, name, sharp tall photo for phones (images/phone), colour under the text on phones
-    var S = [["images/seat-red.jpg", "Red leather", "red", "#1d0508"], ["images/light-cabin.jpg", "Ambient lights", "cabin", "#040c24"], ["images/seat-tan.jpg", "Tan leather", "tan", "#1c0f06"], ["images/seat-sport.jpg", "Sport line", "sport", "#0c0d12"]];
-    function pic(x, cls, i) { return el("picture", {}, [el("source", { media: "(max-width:900px)", srcset: "images/phone/" + x[2] + ".webp" }), el("img", { class: cls, src: x[0], alt: "", decoding: "async", loading: i ? "lazy" : "eager" })]); }
-    var pics = S.map(function (x, i) { var d = el("div", { class: "hx-pic" + (i ? "" : " on") }, [pic(x, "dull", i), pic(x, "live", i)]); wrap.append(d); return d; });
-    var cur = 0, p = 0, goal = 0, user = false, timer, swept = 0;
-    var btns = S.map(function (x, i) { var b = el("button", { type: "button", "aria-label": x[1], title: x[1], css: { "--dur": DUR + "ms" } }, [el("b")]); b.style.backgroundImage = "url(images/phone/" + x[2] + "-s.webp)"; b.onclick = function () { go(i); }; $("#hx-scenes").append(b); return b; });
-    function set(v) { p = v; hx.style.setProperty("--p", v.toFixed(2) + "%"); range.value = Math.round(v); }
-    function go(i) {
-      cur = (i + S.length) % S.length; user = false; hx.style.setProperty("--hc", S[cur][3]);
-      pics.forEach(function (d, k) { d.classList.toggle("on", k === cur); });
-      btns.forEach(function (b, k) { b.classList.remove("on"); if (k === cur) { void b.offsetWidth; b.classList.add("on"); } });
-      if (still) { set(100); return; }
-      set(0); goal = 0; swept = performance.now() + 500;
-      clearTimeout(timer); timer = setTimeout(function () { go(cur + 1); }, DUR);
-    }
-    range.addEventListener("input", function () { user = true; goal = +range.value; set(goal); clearTimeout(timer); timer = setTimeout(function () { go(cur + 1); }, DUR); });
-    if (matchMedia("(hover:hover) and (pointer:fine)").matches && !still) {
-      hx.addEventListener("pointermove", function (e) { if (e.target.closest(".acts,.hx-top,.hx-scenes")) return; var r = hx.getBoundingClientRect(); user = true; goal = Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)); clearTimeout(timer); });
-      hx.addEventListener("pointerleave", function () { user = false; clearTimeout(timer); timer = setTimeout(function () { go(cur + 1); }, 2500); });
-    }
-    go(0);
-    if (still) return;
+    var W = [["seats", "Seats"], ["lights", "Lights"], ["screens", "Screens"], ["wheels", "Wheels"], ["mats", "Mats"], ["sound", "Sound"], ["paint", "Paint"], ["cameras", "Cameras"]];
+    var stage = $("#hx-stage"), wall = $("#hx-wall"), car = $("#hx-car"), plate = $("#hx-plate");
+    plate.textContent = SHOP.name; plate.style.setProperty("--n", Math.max(6, SHOP.name.length));
+    W.concat(W).forEach(function (w, i) { wall.append(el("figure", { css: { "--i": i } }, [el("img", { src: "images/wall/" + w[0] + ".webp", alt: "", decoding: "async" }), el("figcaption", { text: w[1] })])); });
+    var a = -34, last = 0, mx = 0, x = 0, seen = true, t0 = 0;
+    function draw() { wall.style.setProperty("--a", (a + x * 5).toFixed(3) + "deg"); car.style.setProperty("--x", (x * -10).toFixed(2) + "px"); }
+    if (still) { a = 11; return draw(); }
+    new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(stage);
+    if (matchMedia("(hover:hover) and (pointer:fine)").matches) $("#hx").addEventListener("pointermove", function (e) { mx = e.clientX / innerWidth * 2 - 1; });
     (function tick(t) {
-      if (!user && t > swept) { var k = Math.min(1, (t - swept) / 2200); goal = 100 * (1 - Math.pow(1 - k, 3)) * .72; }   // sweep in, rest at 72%
-      if (Math.abs(goal - p) > .05) set(p + (goal - p) * (user ? .14 : .2));
+      var d = Math.min(50, t - last); last = t; t0 = t0 || t;
+      if (seen && !document.hidden) { a += d * (.0026 + .055 * Math.exp(-(t - t0) / 520)); x += (mx - x) * .05; draw(); }   // turns in, then drifts
       requestAnimationFrame(tick);
     })(0);
   })();

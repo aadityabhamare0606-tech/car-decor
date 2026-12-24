@@ -29,6 +29,10 @@ var SHOP = {
     noticeMinutes: 90              // earliest booking from now
   },
 
+  // Optional questions in the price form. Change false to true to show one again.
+  // "time" lets customers book a slot themselves.
+  form: { year: false, time: false, note: false },
+
   // Brands and models, best sellers first. Order follows published sales for
   // August to November 2026. Luxury brands and "old" models are in rough order.
   cars: [
@@ -62,6 +66,7 @@ var SHOP = {
 
   // Everything the shop offers. "minutes" is the working time used for slots.
   // "photos" gives an option its own picture: option number (first is 0) and file.
+  // An option without a photo is not shown to customers.
   // No prices here: the owner replies with a price on WhatsApp.
   catalogue: [
     { id: "seats", name: "Seat covers", minutes: 180,
@@ -82,6 +87,15 @@ var SHOP = {
       options: ["Ceramic coating", "Paint protection film", "Polish and scratch removal", "Headlight restoration", "Interior deep clean"] },
     { id: "exterior", name: "Exterior styling", photos: {0: "images/wheel-gold.jpg", "7": "images/paint-wrap.jpg"}, minutes: 120,
       options: ["Alloy wheels", "Chrome or blackout trim", "Door visors", "Side steps", "Spoiler", "Mud flaps", "Body cover", "Vinyl wrap"] }
+  ],
+
+  // Tabs in "What do you want done?" and which groups each one shows.
+  tabs: [
+    { name: "Seat covers", show: ["seats"] },
+    { name: "Mats", show: ["interior"] },
+    { name: "Lights", show: ["lights"] },
+    { name: "Screens and sound", show: ["screen", "audio", "safety"] },
+    { name: "Paint and wheels", show: ["paint", "exterior"] }
   ],
 
 // Full-screen seat styles. "id" must be unique.

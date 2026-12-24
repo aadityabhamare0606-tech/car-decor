@@ -45,9 +45,10 @@ After that, every push to `main` goes live by itself. Changing `OWNER_PASSWORD` 
 1. Before and after: take both photos from the same spot, same zoom, same light. Save them in `public/images` and edit `work` in `shop-settings.js`.
 2. Products: each option can have its own picture, under `photos` in `shop-settings.js`.
 3. Seat styles: edit `seatColours`.
-4. The opening 3D scene uses `public/js/hero-photo.js`, which holds one photo and a distance map made from it. A new photo needs a new distance map.
+4. Opening screen: the car is `public/images/hero/car.webp` (`car-m.webp` on phones). The moving wall uses the photos in `public/images/wall`. Replace a photo with the same file name to change it. The number plate shows the shop name from the settings.
+5. The price form asks only for car brand and model. Year, time slot and note can be switched on again under `form` in `public/shop-settings.js`.
 
 ## Credits
 
-Photos: Pexels licence, free for commercial use. IDs: 6969040 (opening scene), 6873191 and 6873074 (foam and clean, the same car), 10054684, 18198200, 8886310, 5507145, 9635580, 7343052, 15223424, 31574010, 8886311, 34193456, 20653991, 9604953, 5135281, 15394304, 6873190, 11500967, 4062452, 14667462, 14231701, 20051468, 6872591, 9648649, 10126665, 6872163. They are samples: do not present them as the shop's customers.
+Photos: Pexels licence, free for commercial use. IDs: 4639907 (opening screen car, edited), 6969040, 6873191 and 6873074 (foam and clean, the same car), 10054684, 18198200, 8886310, 5507145, 9635580, 7343052, 15223424, 31574010, 8886311, 34193456, 20653991, 9604953, 5135281, 15394304, 6873190, 11500967, 4062452, 14667462, 14231701, 20051468, 6872591, 9648649, 10126665, 6872163. They are samples: do not present them as the shop's customers.
 Animation: GSAP, standard no charge licence. Fonts: Instrument Sans and Anek Devanagari, SIL Open Font License. The distance map was made with Depth Anything V2 Small (Apache 2.0).
