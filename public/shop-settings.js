@@ -89,9 +89,9 @@ var SHOP = {
       options: ["Alloy wheels", "Chrome or blackout trim", "Door visors", "Side steps", "Spoiler", "Mud flaps", "Body cover", "Vinyl wrap"] }
   ],
 
-  // Tabs in "What do you want done?" and which groups each one shows.
-  tabs: [
-    { name: "Seat covers", show: ["seats"] },
+  // List in "What do you want done?", top to bottom. "max" is how many photos to show.
+  groups: [
+    { name: "Seat covers", show: ["seats"], max: 4 },
     { name: "Mats", show: ["interior"] },
     { name: "Lights", show: ["lights"] },
     { name: "Screens and sound", show: ["screen", "audio", "safety"] },

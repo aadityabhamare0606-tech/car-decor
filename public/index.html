@@ -68,7 +68,6 @@
 <section class="sec cat" id="catalogue">
   <div class="wrap">
     <div class="sec-head"><h2>What do you want done?</h2><p>Tap what you like.</p></div>
-    <nav class="cat-nav" id="cat-nav" role="tablist" aria-label="What we fit"></nav>
     <div id="cards"></div>
   </div>
 </section>
@@ -81,20 +80,18 @@
       <h2>Get your price on WhatsApp</h2>
       <p class="lead">The owner replies with your price.</p>
       <div class="picked"><h3>You picked</h3><div id="picked"></div></div>
+    </div>
+    <div class="ask">
       <form id="form" novalidate>
         <div class="row"><label>Car brand<select id="f-brand"></select></label><label>Car model<select id="f-model" disabled></select></label></div>
         <div class="row"><label id="other-wrap" hidden>Type your model<input id="f-other" maxlength="60" autocomplete="off" placeholder="Brand and model"></label><label data-extra="year">Year (optional)<input id="f-year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2022"></label></div>
         <details id="slot" data-extra="time"><summary>Book a time too (optional)</summary><p class="hint" id="f-length"></p><div class="days" id="f-days" role="radiogroup" aria-label="Day"></div><div class="times" id="f-times" role="radiogroup" aria-label="Time"></div></details>
         <label data-extra="note">Anything else? (optional)<textarea id="f-note" rows="2" maxlength="400" placeholder="Budget, side airbags, a design you saw"></textarea></label>
+        <p class="error" id="f-error" role="alert"></p>
+        <a class="btn wa" id="send" href="#quote" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <p class="hint" id="sent" role="status"></p>
       </form>
     </div>
-    <aside class="phone" aria-label="Your WhatsApp message">
-      <p class="phone-top"><span class="av" aria-hidden="true">A</span><span>Your message to <b data-name></b></span></p>
-      <div class="chat"><pre id="msg"></pre></div>
-      <p class="error" id="f-error" role="alert"></p>
-      <a class="btn wa" id="send" href="#quote" target="_blank" rel="noopener">Send on WhatsApp</a>
-      <p class="hint" id="sent" role="status"></p>
-    </aside>
   </div>
 </section>
 

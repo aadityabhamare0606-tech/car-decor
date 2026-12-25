@@ -89,26 +89,18 @@
   var all = Slots.allItems(SHOP), colour = function () { return SHOP.seatColours.find(function (c) { return c.id === st.colour; }) || SHOP.seatColours[0]; };
   function toggle(id, on) { var i = st.items.indexOf(id); if (on === undefined) on = i < 0; if (on && i < 0) st.items.push(id); if (!on && i > -1) st.items.splice(i, 1); st.date = st.time = null; sync(); if ($("#slot").open) days(); }
 
-  /* one tab at a time, photos only */
-  var tabs = SHOP.tabs || SHOP.catalogue.map(function (c) { return { name: c.name, show: [c.id] }; }), panels = tabs.map(function (t, n) {
-    var g = el("div", { class: "g-grid", role: "tabpanel", id: "tab-" + n, "aria-label": t.name, hidden: n ? "" : null });
+  /* every service, one below the other. Photos only */
+  (SHOP.groups || SHOP.catalogue.map(function (c) { return { name: c.name, show: [c.id] }; })).forEach(function (t, n) {
+    var g = el("div", { class: "g-grid" }), left = t.max || 99;
     t.show.forEach(function (cid) {
       var c = SHOP.catalogue.find(function (x) { return x.id === cid; }); if (!c) return;
       c.options.forEach(function (o, i) {
-        var src = c.photos && c.photos[i]; if (!src) return;
+        var src = c.photos && c.photos[i]; if (!src || left < 1) return; left--;
         g.append(el("button", { class: "item", type: "button", "data-pick": c.id + "." + i, "data-item": 1 }, [el("span", { class: "ph" }, [el("img", { src: src, alt: "", loading: "lazy" }), el("span", { class: "ok", "aria-hidden": "true", text: "+" })]), el("b", { text: o })]));
       });
     });
-    $("#cards").append(g); return g;
-  });
-  function tab(n, focus) {
-    tabBtns.forEach(function (b, k) { b.setAttribute("aria-selected", String(k === n)); b.tabIndex = k === n ? 0 : -1; panels[k].hidden = k !== n; });
-    var nav = $("#cat-nav"), b = tabBtns[n]; nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: still ? "auto" : "smooth" }); if (focus) b.focus();
-  }
-  var tabBtns = tabs.map(function (t, n) {
-    var b = el("button", { type: "button", role: "tab", "aria-controls": "tab-" + n, "aria-selected": String(!n), text: t.name, onclick: function () { tab(n); } }); b.tabIndex = n ? -1 : 0;
-    b.addEventListener("keydown", function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); tab((n + d + tabs.length) % tabs.length, true); } });
-    $("#cat-nav").append(b); return b;
+    g.style.setProperty("--cols", Math.max(4, g.children.length));
+    if (g.children.length) $("#cards").append(el("section", { class: "g", "aria-labelledby": "g-" + n }, [el("h3", { id: "g-" + n, text: t.name }), g]));
   });
   $$("[data-pick]").forEach(function (b) { b.addEventListener("click", function () { toggle(b.dataset.pick); if (!still) gsap.fromTo(b, { scale: .92 }, { scale: 1, duration: .45, ease: "back.out(3)", clearProps: "scale" }); }); });
   SHOP.whyUs.forEach(function (w) { $("#why-list").append(el("li", {}, [el("i", { "aria-hidden": "true" }), el("b", { text: w.us })])); });
@@ -172,7 +164,7 @@
     $$("[data-pick]").forEach(function (b) { b.setAttribute("aria-pressed", st.items.indexOf(b.dataset.pick) > -1); if (b.dataset.item) b.querySelector(".ok").textContent = st.items.indexOf(b.dataset.pick) > -1 ? "✓" : "+"; if (b.dataset.add) { var on = st.items.indexOf(b.dataset.pick) > -1; b.textContent = on ? "Added" : "Add this"; b.setAttribute("aria-label", (on ? "Remove " : "Add ") + b.dataset.add); } }); $("#f-error").textContent = "";
     var got = Slots.pick(SHOP, st.items), c = colour(); $("#colour-name").replaceChildren(el("b", { text: c.name }));
     $("#picked").replaceChildren.apply($("#picked"), got.length ? got.map(function (x) { return el("button", { class: "rm", type: "button", "aria-label": "Remove " + x.name, text: x.name, onclick: function () { toggle(x.id, false); } }); }) : [el("a", { href: "#catalogue", text: "Nothing yet. Choose your upgrades" })]);
-    $("#msg").textContent = message(); $("#send").href = "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(message());
+    $("#send").href = "https://wa.me/" + SHOP.whatsapp + "?text=" + encodeURIComponent(message());
     $("#bar-n").textContent = got.length + (got.length === 1 ? " upgrade picked" : " upgrades picked"); $("#bar-t").textContent = got.map(function (x) { return x.name; }).join(", "); bar();
     try { sessionStorage.setItem("job3", JSON.stringify(st)); } catch (e) {}
   }
